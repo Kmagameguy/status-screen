@@ -46,6 +46,8 @@
           </div>
         <% end %>
       </div>
+      <%= turbo_stream_from Current.user, :sync %>
+      <div id="sync_notification"></div>
     <% end %>
 
     <main class="flex-1">

@@ -58,15 +58,20 @@ class SyncService
   end
 
   def call
-    ActiveRecord::Base.transaction do
-      raise InvalidCursor, "cursor is ahead of the server" if @since > SyncEvent.maximum(:id).to_i
+    txn_result = ActiveRecord::Base.transaction do
+      latest = SyncEvent.maximum(:id).to_i
+      raise InvalidCursor, "cursor is ahead of the server" if @since > latest
 
       @concurrent = events_after_cursor
       apply_changes
+      @applied_changes = SyncEvent.where(user_id: @user.id).where("id > ?", latest).exists?
 
       up_to = SyncEvent.maximum(:id).to_i
       { cursor: up_to.to_s, changes: pull(up_to), rejected: @rejected }
     end
+
+    notify_browsers if @applied_changes
+    txn_result
   end
 
   private
@@ -274,5 +279,15 @@ class SyncService
       uuid:       record.uuid,
       updated_at: record.updated_at.utc.iso8601(6)
     }.merge(fields)
+  end
+
+  def notify_browsers
+    Turbo::StreamsChannel.broadcast_update_to(
+      @user, :sync,
+      target: "sync_notification",
+      partial: "shared/sync_notification"
+    )
+  rescue StandardError => e
+    Rails.logger.error("Sync notice broadcast failed: #{e.class}: #{e.message}")
   end
 end

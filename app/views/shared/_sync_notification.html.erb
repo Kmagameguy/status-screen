@@ -1,0 +1,14 @@
+<div data-controller="sync-notification" role="status"
+     class="print:hidden max-w-xl mx-auto px-2 pt-4">
+  <div class="px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-700
+              text-sm rounded-lg flex items-center justify-between gap-3">
+    <span>New data synced from another device.</span>
+
+    <span class="flex items-center gap-3">
+      <button type="button" data-action="sync-notification#reload"
+              class="font-medium underline cursor-pointer">Refresh</button>
+      <button type="button" data-action="sync-notification#dismiss" aria-label="Dismiss"
+              class="text-emerald-400 hover:text-emerald-700 cursor-pointer">&times;</button>
+    </span>
+  </div>
+</div>

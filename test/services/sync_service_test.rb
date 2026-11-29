@@ -1,6 +1,8 @@
 require "test_helper"
 
 class SyncServiceTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   ONE_ENTRY_PER_DAY = {
     "weight_entry"           => [ { weight: "200.0" },              { weight: "190.0" } ],
     "blood_pressure_reading" => [ { systolic: 120, diastolic: 80 }, { systolic: 110, diastolic: 70 } ],
@@ -85,6 +87,10 @@ class SyncServiceTest < ActiveSupport::TestCase
 
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
     count
+  end
+
+  def sync_stream
+    Turbo::StreamsChannel.send(:stream_name_from, [ @user, :sync ])
   end
 
   describe "pushing changes" do
@@ -475,6 +481,27 @@ class SyncServiceTest < ActiveSupport::TestCase
 
       assert_equal [ "invalid", "invalid" ], rejection_codes(result)
       assert FoodEntry.exists?(uuid: good_entry[:uuid])
+    end
+  end
+
+  describe "notifying browsers" do
+    it "broadcasts to the browser when changes were applied" do
+      assert_broadcasts(sync_stream, 1) { sync([ food ]) }
+    end
+
+    it "does nothing for pull-only and repeat push requests" do
+      change = food
+      sync([ change ])
+
+      assert_broadcasts(sync_stream, 0) do
+        sync
+        sync([ change ])
+      end
+    end
+
+    it "only broadcasts to the sync user" do
+      other_stream = Turbo::StreamsChannel.send(:stream_name_from, [ @other_user, :sync ])
+      assert_broadcasts(other_stream, 0) { sync([ food ]) }
     end
   end
 end

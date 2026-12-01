@@ -1,4 +1,4 @@
-# Weight Tracker
+# Status Screen
 A personal tracking app for logging daily calorie intake, weight, and blood pressure.
 The app intends to:
 - First, and foremost, be a _personal_ project. I use this app myself and intend for its featureset to serve my wants/desires _above all else_.
@@ -40,8 +40,8 @@ Each feature below is available by default, but can be selectively disabled from
 - (Optional) [Docker Compose][docker-compose]
 
 ### Installation Steps
-1. `git clone git@github.com:Kmagameguy/weight-tracker.git`
-1. `cd weight-tracker`
+1. `git clone git@github.com:Kmagameguy/status-screen.git`
+1. `cd status-screen`
 1. `cp .env.example .env`
 1. Update the values in `.env` as needed. The `SECRET_KEY_BASE` can be any random value, such as what's generated from `bin/rails secret`
 1. `docker compose up -d`
@@ -59,8 +59,8 @@ You can change any of these settings to your liking by altering the included `do
 - (Optional) A Ruby version manager, such as [rbenv][rbenv] (recommended)
 
 ### Installation
-1. `git clone git@github.com:Kmagameguy/weight-tracker.git`
-1. `cd weight-tracker`
+1. `git clone git@github.com:Kmagameguy/status-screen.git`
+1. `cd status-screen`
 1. `bundle install`
 1. `bin/rails db:setup`
 1. `bin/dev`

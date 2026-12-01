@@ -2,6 +2,9 @@
 
 ## Unreleased Changes
 
+## 2026-11-30
+- Breaking Change: Finalize app name (Status Screen). References to the old app (either the repository or the docker image will need to be updated)
+
 ## 2026-11-29
 - Enhancement: Display a banner notification when sync changes arrive while the Web UI is open
 - Maintenance: Update bundled gems to their latest versions
@@ -174,7 +177,7 @@ date in the month.
 - Maintenance: Update `msgpack` dependency
 
 ## 2026-06-09 - Initial Release
-Changes up to this point constitute the initial stable (ish), public release of the weight-tracker code.  All basic features are expected to be working, based on my own personal use during alpha-development for the past week or so.
+Changes up to this point constitute the initial stable (ish), public release of the status-screen code.  All basic features are expected to be working, based on my own personal use during alpha-development for the past week or so.
 
 ### Features:
 - User account registrations & login

@@ -4,6 +4,8 @@
 
 ## 2026-11-30
 - Breaking Change: Finalize app name (Status Screen). References to the old app (either the repository or the docker image will need to be updated)
+- Maintenance: Update bundled gems to their latest versions
+- Maintenance: Update to latest bundler
 
 ## 2026-11-29
 - Enhancement: Display a banner notification when sync changes arrive while the Web UI is open

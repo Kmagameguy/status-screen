@@ -2,6 +2,10 @@
 
 ## Unreleased Changes
 
+## 2026-12-1
+- Enhancement: **Mobile App** release!
+- Maintenance: Update some leftover files with the old name
+
 ## 2026-11-30
 - Breaking Change: Finalize app name (Status Screen). References to the old app (either the repository or the docker image will need to be updated)
 - Maintenance: Update bundled gems to their latest versions

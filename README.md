@@ -8,6 +8,8 @@ The app intends to:
 Built with [Ruby on Rails][rails] and [Hotwire][hotwire] for a fast, [SPA-like][spa] experience
 without the complexity of a separate frontend framework.
 
+A native, offline-first [Android companion app][android] syncs with the server so you can log away from your home network. See [Mobile app](#mobile-app).
+
 ## Disclaimer
 This software is a personal data collection tool ONLY. It is not a medical or health advice tool, is not intended to diagnose, treat, or prevent any condition, and should not be used as a substitute for professional medical advice. Always consult a qualified healthcare provider before making changes to your diet or health routine.
 
@@ -20,7 +22,22 @@ Each feature below is available by default, but can be selectively disabled from
 - **Journaling:** Record notes alongside your daily check-ins.
 - **Tagging:** Create custom tags and assign them by-day. For example, if you want to track days when you experienced a migraine.
 - **Reports:** Create long-term views of your daily check-ins, and export them to PDF format for easy storage/shareability.
-- **Sync model:** Devices can sync via the API. Conflicts are resolved per-record, last-write by timestamp wins. It is currently designed for one device per user at a time (e.g. web + phone). Multiple devices are technically supported but conflict resolution may not be ideal.
+- **Mobile sync:** an authenticated API lets the [Android companion app][android] work offline and sync later. Changes are handled by an event log with conflict resolution built-in. Note: This currently works best with ONE satellite device - multiple mobile devices attached to the same account may produce incorrect results if the same record is edited on multiple devices while they are all offline.
+
+## Mobile App
+
+The [Android companion app][android] stores everything locally and syncs with this server. To connect a device:
+
+1. Create your account on the web sign-up page
+1. Make sure the phone can reach the server (same Wi-Fi, a VPN, or a tunnel you trust)
+1. In the app, enter the server address, plus your email and password
+
+Each sign-in creates a per-device token. See and revoke connected devices under **Profile -> Connected devices**. Tokens will expire after 60 days of no-use, or after an absolute limit of 1 year since issuance.  A password reset will automatically revoke all tokens.
+
+### Security notes
+
+- The server runs in HTTP mode unless YOU put TLS in front of it. If a mobile device will connect over any network you do not control, use something like a TLS-terminating reverse proxy
+- **Registration is open** to anyone who can reach the server
 
 ## Tech Stack
 - [Ruby][ruby] & [Ruby on Rails][rails]. See `.ruby-version` and `Gemfile.lock` for current versions. This project aims to stay on the bleeding-edge
@@ -85,14 +102,56 @@ The app is organized around a few simple resources:
 - **JournalEntriesController:** CRUD for adding free-form notes on the Day page
 - **ProfilesController:** Personal dashboard/stats page for the signed-in user
 - **ReportsController:** Personal, long-term, exportable stats page for the signed-in user
+- **Api::V1 controllers:** `SessionsController` (login and logout for tokens) and `SyncController` (the sync endpoint)
+- **SyncService:** applies a device's queued changes and returns anything missing
+- **Syncable and SyncRegistry:** Used to opt a model into the Sync system
+- **ApiTokensController:** Revoke tokens from the user's profile page
+
+## Sync API
+
+JSON over HTTP under `/api/v1`, authenticated with a bearer token.
+
+| Request | Purpose |
+| --- | --- |
+| `POST /api/v1/session` | Body `{email_address, password, device_name}`. Returns `201 {token}` |
+| `DELETE /api/v1/session` | Revokes the auth token. Returns `204` |
+| `POST /api/v1/sync` | Body `{cursor, changes: [...]}`. Returns `{cursor, changes, rejected, user}` |
+
+```bash
+curl -s -X POST http://localhost:3000/api/v1/session \
+  -H 'Content-Type: application/json' \
+  -d '{"email_address":"you@example.com","password":"your-password","device_name":"Pixel"}'
+```
+
+### Errors:
+
+- `401` bad or expired token
+- `209` cursor_reset (the device's accounting doesn't match the server's. Resync the device from scratch)
+- `413` too many changes (limit 1,000)
+- `422` malformed request
+- `429` too many login attempts
+
+Individual changes that are rejected are stuffed into the `rejected` return parameter with an explanation `code`. One blocking record won't hold up the rest of the payload from being processed.
+
+### Adding a synced model
+
+1. Create the table with a `uuid` string column (`null: false`) and a unique index on it
+1. `include Syncable` in the model and declare what attributes will pass through the Sync API (e.g. `syncs :name, :date, unique_by: :date`)
+1. If the table has no `user_id`, define `self.owned_by(user)` and `sync_owner_id`. All data flowing through the API MUST be scoped to a user.
+1. Add a fixture owned by `users(:one)`
+1. Run `bin/rails test`: there are guard tests in `test/services/sync_registry_test.rb` that will help you make sure you completed the previous steps correctly
+
+Use `bin/rails sync:reemit` to force every device to redownload their server data.  This is useful if you updated data from the command line in a way that prevented callbacks (e.g. `update_all`)
 
 ## Roadmap
 Items below represent desired features. They are listed in no specific order, and without specific promises towards their development.
 - [x] Pre-built docker image via ghcr
+- [x] Native Android app with offline sync ([status-screen-andoird][android])
 - [ ] Improve bare-metal production deployment configuration
 - [ ] Configurable `weight` units (currently only Imperial pounds [lbs] supported)
 - [ ] Additional chart & trend visualizations for weight & calories over time
-- [ ] [Hotwire Native][hotwire-native]-based mobile apps
+- [ ] Documented HTTPS setup behind a reverse proxy
+- [ ] Safer handling of multiple devices editing offline at once
 
 ## License
 This project is licensed under the GNU GPLv3. See [LICENSE.md](LICENSE.md) for more details.
@@ -121,4 +180,4 @@ This project has a _soft_ stance against contributions aided by generative AI. B
 [bundler]:https://bundler.io/
 [rbenv]:https://rbenv.org/
 [mise]:https://mise.jdx.dev/installing-mise.html
-[hotwire-native]:https://native.hotwired.dev/
+[android]:https://github.com/Kmagameguy/status-screen-andoird

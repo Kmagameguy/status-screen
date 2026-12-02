@@ -2,8 +2,8 @@
 # check=error=true
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t weight_tracker .
-# docker run -d -p 80:80 -e --name weight_tracker weight_tracker
+# docker build -t status_screen .
+# docker run -d -p 80:80 -e --name status_screen status_screen
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 

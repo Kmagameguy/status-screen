@@ -2,6 +2,10 @@
 
 ## Unreleased Changes
 
+## 2026-12-7
+- Maintenance: Update bundled gems to their latest versions
+- Security: Patch some recently disclosed vulnerabilities in the websocket-driver ruby gem
+
 ## 2026-12-1
 - Enhancement: **Mobile App** release!
 - Maintenance: Update some leftover files with the old name

@@ -2,6 +2,11 @@
 
 ## Unreleased Changes
 
+## 2026-12-26
+- Maintenance: Update to ruby 4.1.0
+- Maintenance: Update to latest bundler
+- Maintenance: Update bundled gems to their latest versions
+
 ## 2026-12-15
 - Maintenance: Update to latest bundler
 - Maintenance: Update bundled gems to their latest versions
